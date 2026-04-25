@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../services/auth_service.dart';
+import 'home_screen.dart';
 import 'login_screen.dart';
 
 const Color primaryBlue = Color(0xFF1565D8);
@@ -14,13 +17,25 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
+    _loadInitialScreen();
+  }
 
-    Future.delayed(const Duration(seconds: 2), () {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const LoginScreen()),
-      );
-    });
+  Future<void> _loadInitialScreen() async {
+    await Future.delayed(const Duration(seconds: 2));
+    final activeUser = await AuthService.getActiveUser();
+
+    if (!mounted) {
+      return;
+    }
+
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => activeUser == null
+            ? const LoginScreen()
+            : HomeScreen(userName: activeUser.fullName),
+      ),
+    );
   }
 
   @override
